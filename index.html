@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Finance Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>💰 Smart Finance Explorer</h1>
+    <p>Learn financial literacy through games, quizzes, and tips!</p>
+
+    <nav>
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('budget')">Budget Game</button>
+      <button onclick="showPage('quiz')">Quiz</button>
+      <button onclick="showPage('tips')">Money Tips</button>
+    </nav>
+
+    <section id="home" class="page active">
+      <h2>Welcome!</h2>
+      <p>Start your journey to becoming money-smart 🚀</p>
+    </section>
+
+    <section id="budget" class="page">
+      <h2>Budget Game</h2>
+      <p>Enter your total money:</p>
+      <input type="number" id="totalMoney" placeholder="e.g., 100" />
+      <button onclick="startBudgetGame()">Start</button>
+      <div id="budgetInputs" style="display:none;">
+        <p>Distribute your money:</p>
+        <input type="number" id="food" placeholder="Food" />
+        <input type="number" id="savings" placeholder="Savings" />
+        <input type="number" id="fun" placeholder="Entertainment" />
+        <input type="number" id="emergency" placeholder="Emergency" />
+        <button onclick="checkBudget()">Check Allocation</button>
+        <p id="budgetUsed"></p>
+        <p id="budgetAdvice"></p>
+      </div>
+    </section>
+
+    <section id="quiz" class="page">
+      <h2>Quiz</h2>
+      <div id="quizContainer"></div>
+      <button onclick="nextQuestion()">Next Question</button>
+      <p id="quizScore"></p>
+    </section>
+
+    <section id="tips" class="page">
+      <h2>Money Tips</h2>
+      <p id="tipText"></p>
+      <button onclick="showRandomTip()">Show Another Tip</button>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
