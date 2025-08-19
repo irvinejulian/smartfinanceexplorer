@@ -2,57 +2,181 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Smart Finance Explorer</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    body{margin:0;font-family:Arial;background:#f5faff;color:#222;text-align:center}
+    header{background:#1e88e5;color:#fff;padding:14px;font-size:20px}
+    .wrap{max-width:900px;margin:auto;padding:14px}
+    .hidden{display:none}
+    .btn{margin:6px;padding:12px 18px;font-size:16px;border:0;border-radius:10px;background:#00b894;color:#fff;cursor:pointer}
+    .btn.secondary{background:#333}
+    .card{background:#fff;padding:16px;margin:12px auto;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+    input{padding:10px;margin:6px;width:90%;max-width:180px;border-radius:8px;border:1px solid #ccc}
+    .pill{display:inline-block;background:#e0f7fa;padding:6px 12px;border-radius:999px;margin:4px;font-size:14px}
+    .score{font-size:24px;font-weight:bold;margin:10px 0}
+    .tip{padding:14px;border-radius:10px;background:#fff3e0}
+  </style>
 </head>
 <body>
-  <div class="container">
-    <h1>💰 Smart Finance Explorer</h1>
-    <p>Learn financial literacy through games, quizzes, and tips!</p>
+  <header>Smart Finance Explorer</header>
+  <div class="wrap">
 
-    <nav>
-      <button onclick="showPage('home')">Home</button>
-      <button onclick="showPage('budget')">Budget Game</button>
-      <button onclick="showPage('quiz')">Quiz</button>
-      <button onclick="showPage('tips')">Money Tips</button>
-    </nav>
-
-    <section id="home" class="page active">
-      <h2>Welcome!</h2>
-      <p>Start your journey to becoming money-smart 🚀</p>
-    </section>
-
-    <section id="budget" class="page">
-      <h2>Budget Game</h2>
-      <p>Enter your total money:</p>
-      <input type="number" id="totalMoney" placeholder="e.g., 100" />
-      <button onclick="startBudgetGame()">Start</button>
-      <div id="budgetInputs" style="display:none;">
-        <p>Distribute your money:</p>
-        <input type="number" id="food" placeholder="Food" />
-        <input type="number" id="savings" placeholder="Savings" />
-        <input type="number" id="fun" placeholder="Entertainment" />
-        <input type="number" id="emergency" placeholder="Emergency" />
-        <button onclick="checkBudget()">Check Allocation</button>
-        <p id="budgetUsed"></p>
-        <p id="budgetAdvice"></p>
+    <!-- HOME -->
+    <section id="home">
+      <div class="card">
+        <h2>Welcome to Smart Finance Explorer 🌟</h2>
+        <p>Learn how to manage money wisely with games, quizzes, and practical tips.</p>
+        <button class="btn" onclick="go('budget')">💰 Budget Game</button>
+        <button class="btn" onclick="go('quiz')">📝 Quiz</button>
+        <button class="btn" onclick="go('tips')">💡 Money Tips</button>
+        <p>by SMK Agaseh</p>
       </div>
     </section>
 
-    <section id="quiz" class="page">
-      <h2>Quiz</h2>
-      <div id="quizContainer"></div>
-      <button onclick="nextQuestion()">Next Question</button>
-      <p id="quizScore"></p>
+    <!-- BUDGET GAME -->
+    <section id="budget" class="hidden">
+      <div class="card">
+        <h2>Budget Game</h2>
+        <p>Enter your total budget and allocate it into categories.</p>
+        <input type="number" id="totalBudget" placeholder="Enter total budget (RM)" oninput="resetBudgetGame()">
+        <div>
+          <input type="number" id="food" placeholder="Food (RM)" oninput="updateUsed()"><br>
+          <input type="number" id="savings" placeholder="Savings (RM)" oninput="updateUsed()"><br>
+          <input type="number" id="fun" placeholder="Entertainment (RM)" oninput="updateUsed()"><br>
+          <input type="number" id="emergency" placeholder="Emergency (RM)" oninput="updateUsed()"><br>
+        </div>
+        <p class="pill" id="usedTracker">Used: RM0 / RM0</p>
+        <button class="btn" onclick="checkBudget()">Check Allocation</button>
+        <p id="budgetResult"></p>
+        <button class="btn secondary" onclick="go('home')">⬅ Back</button>
+      </div>
     </section>
 
-    <section id="tips" class="page">
-      <h2>Money Tips</h2>
-      <p id="tipText"></p>
-      <button onclick="showRandomTip()">Show Another Tip</button>
+    <!-- QUIZ -->
+    <section id="quiz" class="hidden">
+      <div class="card">
+        <h2>Financial Quiz 📝</h2>
+        <div id="quizBox"></div>
+        <button class="btn" onclick="nextQuestion()">Next</button>
+        <button class="btn secondary" onclick="restartQuiz()">Restart</button>
+        <p id="quizScore" class="score"></p>
+        <button class="btn secondary" onclick="go('home')">⬅ Back</button>
+      </div>
     </section>
+
+    <!-- TIPS -->
+    <section id="tips" class="hidden">
+      <div class="card">
+        <h2>💡 Money Tip</h2>
+        <div id="tipBox" class="tip"></div>
+        <button class="btn" onclick="showTip()">🔄 New Tip</button>
+        <button class="btn secondary" onclick="go('home')">⬅ Back</button>
+      </div>
+    </section>
+
   </div>
-  <script src="script.js"></script>
+
+<script>
+  function go(id){
+    document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    if(id==='quiz') restartQuiz();
+    if(id==='tips') showTip();
+  }
+
+  // -------- Budget Game --------
+  function resetBudgetGame(){
+    document.getElementById('food').value='';
+    document.getElementById('savings').value='';
+    document.getElementById('fun').value='';
+    document.getElementById('emergency').value='';
+    updateUsed();
+  }
+  function updateUsed(){
+    const total = Number(document.getElementById('totalBudget').value)||0;
+    const used = ['food','savings','fun','emergency']
+      .map(id=>Number(document.getElementById(id).value)||0)
+      .reduce((a,b)=>a+b,0);
+    document.getElementById('usedTracker').textContent=`Used: RM${used} / RM${total}`;
+  }
+  function checkBudget(){
+    const total=Number(document.getElementById('totalBudget').value)||0;
+    if(total<=0){document.getElementById('budgetResult').innerHTML="⚠️ Please enter your total budget first.";return;}
+    const food=Number(document.getElementById('food').value)||0;
+    const savings=Number(document.getElementById('savings').value)||0;
+    const fun=Number(document.getElementById('fun').value)||0;
+    const emergency=Number(document.getElementById('emergency').value)||0;
+    const used=food+savings+fun+emergency;
+    if(used!==total){document.getElementById('budgetResult').innerHTML="⚠️ Your allocations must add up to your total budget!";return;}
+    let advice="";
+    if(savings<total*0.2) advice+="💡 Try to save at least 20% of your budget.<br>";
+    else advice+="✅ Good saving habit!<br>";
+    if(emergency<total*0.1) advice+="🚑 Keep at least 10% for emergencies.<br>";
+    else advice+="✅ Emergency fund is sufficient.<br>";
+    if(fun>total*0.3) advice+="🎮 Too much on entertainment, reduce to max 30%.<br>";
+    else advice+="✅ Entertainment is reasonable.<br>";
+    if(food<total*0.3 || food>total*0.5) advice+="🍽️ Adjust food to around 30–50% of budget.<br>";
+    else advice+="✅ Food spending looks balanced.<br>";
+    document.getElementById('budgetResult').innerHTML=advice;
+  }
+
+  // -------- Quiz --------
+  let quizQuestions=[
+    {q:"Best way to save money?",options:["Save first, spend later","Spend all, save later","Borrow from friends"],a:0,why:"Pay yourself first."},
+    {q:"If someone asks for your bank password?",options:["Share if urgent","Never share it","Write it everywhere"],a:1,why:"Never share passwords."},
+    {q:"Why keep an emergency fund?",options:["For fun shopping","To handle unexpected costs","To lend to friends"],a:1,why:"Helps in sudden needs."},
+    {q:"Good percentage for savings?",options:["At least 20%","0%","Half your income"],a:0,why:"20% is a healthy target."},
+    {q:"A scam text asks for OTP. What do you do?",options:["Delete and report","Click link","Reply immediately"],a:0,why:"Never share OTP, report it."},
+    {q:"If budget is RM100, which is healthier?",options:["Food70,Save5,Fun25,Emer0","Food40,Save25,Fun15,Emer20","Food20,Save10,Fun70,Emer0"],a:1,why:"Balanced spending works best."},
+    {q:"What’s a good food spending range?",options:["30–50%","60–80%","5% only"],a:0,why:"Food should be 30–50%."},
+    {q:"What should you do before buying?",options:["Compare prices","Buy instantly","Ignore budget"],a:0,why:"Comparing saves money."}
+  ];
+  let shuffled=[],qi=0,score=0;
+  function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+  function restartQuiz(){
+    shuffled=shuffle([...quizQuestions]);
+    qi=0;score=0;
+    showQuestion();
+  }
+  function showQuestion(){
+    if(qi>=shuffled.length){
+      document.getElementById('quizBox').innerHTML=`<div class="score">Finished! Score: ${score}/${shuffled.length}</div>`;
+      return;
+    }
+    const q=shuffled[qi];
+    document.getElementById('quizBox').innerHTML=`
+      <p><b>Q${qi+1}:</b> ${q.q}</p>
+      ${q.options.map((op,i)=>`<button class='btn' onclick='answer(${i})'>${op}</button><br>`).join('')}
+      <p id="explain"></p>
+    `;
+    document.getElementById('quizScore').textContent=`Score: ${score}`;
+  }
+  function answer(i){
+    const q=shuffled[qi];
+    const exp=document.getElementById('explain');
+    if(i===q.a){score++;exp.innerHTML="✅ Correct! "+q.why;}
+    else exp.innerHTML="❌ Not quite. "+q.why;
+  }
+  function nextQuestion(){qi++;showQuestion();}
+
+  // -------- Money Tips --------
+  let tips=[
+    "💾 Save at least 10% of your allowance.",
+    "🔐 Never share your bank password or OTP.",
+    "🛒 Compare prices before buying.",
+    "📝 Track spending in a notebook.",
+    "🚨 Keep money aside for emergencies.",
+    "📈 Set short and long-term savings goals.",
+    "💳 Avoid unnecessary debt or loans.",
+    "🎁 Think before impulse buying.",
+    "👥 Learn to differentiate needs vs wants.",
+    "📚 Invest in knowledge before spending."
+  ];
+  function showTip(){
+    const tip=tips[Math.floor(Math.random()*tips.length)];
+    document.getElementById('tipBox').textContent=tip;
+  }
+</script>
 </body>
 </html>
